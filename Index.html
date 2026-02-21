@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SSB Digital Management Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="loginPage" class="page">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="logo">⚽</div>
+        <div>
+          <h1>SSB Digital</h1>
+          <p class="muted">Management Portal</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>
+          Username
+          <input id="username" type="text" placeholder="contoh: admin" required />
+        </label>
+
+        <label>
+          Password
+          <input id="password" type="password" placeholder="contoh: 123456" required />
+        </label>
+
+        <button class="btn primary" type="submit">Masuk</button>
+        <p class="muted small">
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP (LAYOUT BARU: TOPBAR + SIDEBAR + CONTENT) -->
+  <section id="appPage" class="app-shell hidden">
+    <!-- TOPBAR: JUDUL DI ATAS -->
+    <header class="topbar">
+      <div class="left">
+        <div class="logo small">⚽</div>
+        <div>
+          <div class="title">SSB Digital Management Portal</div>
+          <div class="subtitle muted" id="userInfo">—</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <button id="seedBtn" class="btn">Isi Data Contoh</button>
+        <button id="logoutBtn" class="btn danger">Logout</button>
+      </div>
+    </header>
+
+    <!-- BODY: SIDEBAR + CONTENT -->
+    <div class="app-body">
+      <!-- SIDEBAR (SEPERTI GAMBAR KE-2) -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="sb-title">Menu</div>
+          <div class="sb-sub muted small">Navigasi</div>
+        </div>
+
+        <div class="sidebar-nav">
+          <button class="tab active" data-tab="dashboardTab">
+            <span class="tab-icon">🏠</span>
+            <span>Dashboard</span>
+          </button>
+
+          <button class="tab" data-tab="ssbTab">
+            <span class="tab-icon">🏟️</span>
+            <span>SSB</span>
+          </button>
+
+          <button class="tab" data-tab="studentsTab">
+            <span class="tab-icon">👤</span>
+            <span>Siswa</span>
+          </button>
+
+          <button class="tab" data-tab="trainingTab">
+            <span class="tab-icon">📅</span>
+            <span>Jadwal Latihan</span>
+          </button>
+
+          <button class="tab" data-tab="tournamentTab">
+            <span class="tab-icon">🏆</span>
+            <span>Jadwal Turnamen</span>
+          </button>
+
+          <button class="tab" data-tab="reportsTab">
+            <span class="tab-icon">📄</span>
+            <span>Pemain per SSB</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content">
+        <div class="container">
+          <!-- DASHBOARD -->
+          <section id="dashboardTab" class="tab-content active">
+            <div class="grid-3">
+              <div class="card stat">
+                <div class="stat-title muted">Jumlah Siswa</div>
+                <div class="stat-value" id="statStudents">0</div>
+              </div>
+              <div class="card stat">
+                <div class="stat-title muted">Jadwal Latihan</div>
+                <div class="stat-value" id="statTraining">0</div>
+              </div>
+              <div class="card stat">
+                <div class="stat-title muted">Jadwal Turnamen</div>
+                <div class="stat-value" id="statTournament">0</div>
+              </div>
+            </div>
+
+            <div class="grid-2 mt">
+              <div class="card">
+                <div class="card-header">
+                  <h3>Jadwal Latihan Terdekat</h3>
+                </div>
+                <div id="trainingUpcoming" class="list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Jadwal Turnamen Terdekat</h3>
+                </div>
+                <div id="tournamentUpcoming" class="list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SSB CRUD -->
+          <section id="ssbTab" class="tab-content">
+            <div class="card">
+              <div class="card-header row-between">
+                <h3>Data SSB</h3>
+                <button class="btn primary" id="addSSBBtn">+ Tambah SSB</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Nama SSB</th>
+                      <th>Alamat</th>
+                      <th>Kontak</th>
+                      <th class="col-actions">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ssbTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- STUDENTS CRUD + FILTER -->
+          <section id="studentsTab" class="tab-content">
+            <div class="card">
+              <div class="card-header row-between">
+                <h3>Data Siswa</h3>
+                <button class="btn primary" id="addStudentBtn">+ Tambah Siswa</button>
+              </div>
+
+              <div class="filters">
+                <div class="filter">
+                  <label class="muted small">Filter Umur</label>
+                  <div class="row">
+                    <input id="filterAgeMin" type="number" placeholder="Min" min="0" />
+                    <input id="filterAgeMax" type="number" placeholder="Max" min="0" />
+                  </div>
+                </div>
+
+                <div class="filter">
+                  <label class="muted small">Filter SSB</label>
+                  <select id="filterSSB"></select>
+                </div>
+
+                <div class="filter">
+                  <label class="muted small">Status</label>
+                  <select id="filterActive">
+                    <option value="all">Semua</option>
+                    <option value="active">Aktif</option>
+                    <option value="inactive">Nonaktif</option>
+                  </select>
+                </div>
+
+                <div class="filter">
+                  <label class="muted small">Cari Nama</label>
+                  <input id="filterQuery" type="text" placeholder="Ketik nama..." />
+                </div>
+
+                <div class="filter end">
+                  <button class="btn" id="resetFilterBtn">Reset</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Foto</th>
+                      <th>Nama</th>
+                      <th>Umur</th>
+                      <th>Posisi</th>
+                      <th>SSB</th>
+                      <th>Status</th>
+                      <th class="col-actions">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TRAINING CRUD -->
+          <section id="trainingTab" class="tab-content">
+            <div class="card">
+              <div class="card-header row-between">
+                <h3>Jadwal Latihan</h3>
+                <button class="btn primary" id="addTrainingBtn">+ Tambah Jadwal</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Waktu</th>
+                      <th>SSB</th>
+                      <th>Lokasi</th>
+                      <th class="col-actions">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trainingTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TOURNAMENT CRUD -->
+          <section id="tournamentTab" class="tab-content">
+            <div class="card">
+              <div class="card-header row-between">
+                <h3>Jadwal Turnamen</h3>
+                <button class="btn primary" id="addTournamentBtn">+ Tambah Turnamen</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Nama Turnamen</th>
+                      <th>Tanggal</th>
+                      <th>SSB</th>
+                      <th>Lokasi</th>
+                      <th class="col-actions">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tournamentTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- REPORT: players per SSB -->
+          <section id="reportsTab" class="tab-content">
+            <div class="card">
+              <div class="card-header row-between">
+                <h3>Pemain berdasarkan SSB</h3>
+                <div class="row">
+                  <select id="reportSSBSelect"></select>
+                  <button class="btn" id="printBtn">Print</button>
+                </div>
+              </div>
+
+              <div id="reportResult" class="list"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- MODAL (reusable) -->
+  <div id="modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="modalForm" class="form modal-body"></form>
+
+      <div class="modal-footer">
+        <button class="btn" id="modalCancelBtn" type="button">Batal</button>
+        <button class="btn primary" id="modalSaveBtn" type="submit" form="modalForm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
